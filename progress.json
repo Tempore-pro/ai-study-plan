@@ -1,0 +1,54 @@
+{
+  "updated": "2026-12-12",
+  "note": "Progress starts at zero and is earned only by passing a quiz or test with Claude: a knowledge point opens when all its steps are passed. projects lists related things I have built or am building with AI help; they are shown on the tree but never count as progress.",
+  "chapters": [
+    {"plan_goal": 1, "numeral": "I", "name": "How AI models work", "state": "active", "projects": ["Local models"], "points": [
+      {"label": ["What an", "LLM is"], "done": 0, "total": 3},
+      {"label": ["Tokens &", "context"], "done": 0, "total": 2},
+      {"label": ["Reasoning &", "mistakes"], "done": 0, "total": 2},
+      {"label": ["Models vs.", "harnesses"], "done": 0, "total": 2}
+    ]},
+    {"plan_goal": 2, "numeral": "II", "name": "Using Claude & AI tools well", "state": "locked", "projects": ["wisp-bot", "Custom TV launcher"], "points": [
+      {"label": ["Good", "prompting"], "done": 0, "total": 3},
+      {"label": ["Projects &", "connectors"], "done": 0, "total": 4},
+      {"label": ["Claude", "Code"], "done": 0, "total": 4},
+      {"label": ["Writing", "skills"], "done": 0, "total": 2},
+      {"label": ["Agents", "that act"], "done": 0, "total": 4}
+    ]},
+    {"plan_goal": 3, "numeral": "III", "name": "AI security & privacy", "state": "locked", "projects": ["wisp-bot"], "points": [
+      {"label": ["Prompt", "injection"], "done": 0, "total": 2},
+      {"label": ["Data &", "privacy"], "done": 0, "total": 3},
+      {"label": ["Approvals &", "sandboxes"], "done": 0, "total": 2}
+    ]},
+    {"plan_goal": 4, "numeral": "IV", "name": "Building AI apps in code", "state": "locked", "projects": [], "points": [
+      {"label": ["Python &", "APIs"], "done": 0, "total": 4},
+      {"label": ["Tools &", "MCP"], "done": 0, "total": 2},
+      {"label": ["My own", "agent"], "done": 0, "total": 7},
+      {"label": ["RAG over", "my notes"], "done": 0, "total": 3},
+      {"label": ["Testing AI", "(evals)"], "done": 0, "total": 1}
+    ]},
+    {"plan_goal": 5, "numeral": "V", "name": "Running AI on my own hardware", "state": "locked", "projects": ["Local models"], "points": [
+      {"label": ["Open", "models"], "done": 0, "total": 2},
+      {"label": ["Fitting in", "GPU memory"], "done": 0, "total": 3},
+      {"label": ["Self-hosted", "agents"], "done": 0, "total": 2},
+      {"label": ["Routing", "models"], "done": 0, "total": 2}
+    ]},
+    {"plan_goal": 6, "numeral": "VI", "name": "AI law, ethics & careers", "state": "locked", "projects": [], "points": [
+      {"label": ["AI laws", "& rules"], "done": 0, "total": 2},
+      {"label": ["Healthcare", "AI"], "done": 0, "total": 1},
+      {"label": ["Governing", "agents"], "done": 0, "total": 2},
+      {"label": ["Career &", "portfolio"], "done": 0, "total": 5}
+    ]},
+    {"plan_goal": 8, "numeral": "VII", "name": "Networking certifications", "state": "locked", "projects": ["pi4-homelab", "Homelab upgrades"], "points": [
+      {"label": ["Network+", "basics"], "done": 0, "total": 2},
+      {"label": ["Core", "labs"], "done": 0, "total": 2},
+      {"label": ["Network", "automation"], "done": 0, "total": 3},
+      {"label": ["AI for", "networks"], "done": 0, "total": 3},
+      {"label": ["CCNA", "v2.0"], "done": 0, "total": 1}
+    ]}
+  ],
+  "capstones": [
+    {"name": "Homelab ops agent",   "after": "V",   "state": "locked"},
+    {"name": "Network log analyst", "after": "VII", "state": "locked"}
+  ]
+}
