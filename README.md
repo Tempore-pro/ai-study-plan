@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/skill-tree-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/skill-tree-light.svg">
-    <img alt="My AI study plan drawn as a Japanese-maple-shaped spirit tree. Seven chapters sit on layered limbs inside one crown of maple leaves, each with numbered knowledge points; earned points open into cherry blossoms." src="assets/skill-tree-dark.svg" width="100%">
+    <img alt="My AI study plan drawn as a Japanese-maple-shaped spirit tree. Seven chapters sit on layered limbs inside one crown of maple leaves, each with numbered knowledge points; earned points open into glowing wisp-blue blossoms." src="assets/skill-tree-dark.svg" width="100%">
   </picture>
 </p>
 
@@ -17,7 +17,7 @@ The tree is drawn like a Japanese maple: a short trunk, limbs that rise and then
 - **The trunk is the order, in pairs.** Chapter I sits lowest, then II; III and IV sit side by side above them, then V and VI. The Roman numerals give the exact order.
 - **Related chapters share a limb.** Their strands twist together where they leave the trunk, then split so each strand becomes its own chapter's tier: *Foundations* (I and II), *Trust & safety* (III and VI) and *Building & running* (IV and V). Networking (VII) runs alongside on its own limb.
 - **Each bud is a knowledge point,** numbered outward along its branch in the order I learn them.
-- **A bud opens into a cherry blossom only when I pass every step in it** in a quiz or test. Nothing counts until it's tested, so the tree starts in plain green leaf. As points are earned, blossoms fill the crown above them and petals start to fall. The gold ring marks the next point to learn.
+- **A bud opens into a glowing wisp-blue blossom only when I pass every step in it** in a quiz or test. Nothing counts until it's tested, so the tree starts in plain green leaf. As points are earned, glowing blossoms fill the crown above them, like bioluminescence, and petals start to fall. The gold ring marks the next point to learn.
 - **Each bud has a rank counter, like a WoW talent:** `0/3` means none of its three steps are passed yet. Grey means not open yet, green means open to learn, gold means complete. Small arrows on each branch point the way to go.
 - **Purple portal tags name related projects:** things I've built or am building with AI help, mostly Claude, like wisp-bot. They show what I'm working on in each subject. They never count as progress: the whole tree starts at zero, and every point is earned by passing a test.
 
