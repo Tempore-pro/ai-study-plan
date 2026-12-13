@@ -22,7 +22,7 @@ How to read the tree:
     (IV, V) are grouped; Networking (VII) runs alongside on its own limb.
   - Each bud is a knowledge point, numbered outward in the order to learn it,
     with a WoW-style rank such as 0/3 (grey not open, green open, gold done).
-  - A bud opens into a cherry blossom only when all its steps are passed in a
+  - A bud opens into a glowing wisp-blue blossom only when all its steps are passed in a
     quiz or test. Blossoms fill the crown and petals fall as points are earned.
   - Small portal tags name related projects I have built or am building with AI
     help. They show what I am working on, never progress: only tests count.
@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "progress.json"
 OUT = ROOT / "assets"
 
-W, H = 960, 1370
+W, H = 960, 1400
 SERIF = "Georgia, 'Times New Roman', serif"
 MONO = "'Courier New', monospace"
 TRUNK_BASE, TRUNK_TOP = 1110, 470
@@ -72,28 +72,28 @@ THEMES = {
         "rank_max": "#f3cf6b", "rank_open": "#7fe39a", "rank_off": "#8ea4c0", "pill": "#061127",
         "strands": ["#4593a0", "#2f7a6c"],
         "crown": "#0a3842", "crown_lit": "#0d424c", "leaves": ["#17766f", "#2a9e90", "#4cc7b2", "#8ff0dc"], "vein": "#0a4a48",
-        "halo": "#06162c", "blossom": "#f7cadd", "blossom_edge": "#e397b8", "stamen": "#f3cf6b",
+        "halo": "#06162c", "blossom": "#a8ecff", "blossom_edge": "#3fb6e8", "stamen": "#ffffff",
         "root": "#58d6c0", "node": "#ffffff", "firefly": "#fff2b8",
         "bud_off": "#0c2443", "bud_off_stroke": "#6fb7bd", "num_off": "#a9bfd8",
         "bud_part": "#58d6c0", "bud_on": "#8ff0dc", "bud_on_stroke": "#e1f5ee", "num_on": "#062018",
-        "next": "#f3cf6b", "glow_next": "#e9c46a", "glow_on": "#f2a7c8",
+        "next": "#f3cf6b", "glow_next": "#e9c46a", "glow_on": "#59cfff",
         "xp_on": "#f3cf6b", "xp_off": "#6d83a0",
         "portal": "#7f77dd", "portal_inner": "#58d6c0", "portal_core": "#ffffff", "proj_text": "#d3cfff",
         "sky_body": "#d9eeff", "sky_glow": "#9fd3ff", "stars": True,
     },
     "light": {
-        "sky": [("0", "#8fb8de"), ("0.55", "#cfdcea"), ("1", "#f6d7b8")],
+        "sky": [("0", "#8fb8de"), ("0.55", "#cfdcea"), ("1", "#e3eef3")],
         "hills": ["#c6d6e4", "#b6cadb", "#a9c0d4"],
         "title": "#4a2f0c", "shadow": None, "sub": "#0f5c4c", "muted": "#2f5273", "label": "#0e2944",
         "chapter": "#4a2f0c", "bark": "#3f8796", "bark_hi": "#6aaeb6", "bark_dark": "#2f6876", "chev": "#0f5c4c",
         "rank_max": "#8a5f0c", "rank_open": "#23793c", "rank_off": "#4f6a86", "pill": "#f4f7fb",
         "strands": ["#418c99", "#2f7468"],
-        "crown": "#4f9d93", "crown_lit": "#5aa69b", "crown_small": ("#3d8f86", "#48998f"), "leaves": ["#2a8f84", "#3fae9f", "#62c7b6", "#a4e6d7"], "vein": "#17675f",
-        "halo": "#eef4f8", "blossom": "#f4b3cc", "blossom_edge": "#d97aa0", "stamen": "#b8891f",
+        "crown": "#4f9d93", "crown_lit": "#5aa69b", "crown_small": ("#3b9a8e", "#45a497"), "leaves": ["#2a8f84", "#3fae9f", "#62c7b6", "#a4e6d7"], "vein": "#17675f",
+        "halo": "#eef4f8", "blossom": "#6fcdf0", "blossom_edge": "#1c7fb0", "stamen": "#effbff",
         "root": "#1f8f86", "node": "#ffffff", "firefly": "#fff2b8",
         "bud_off": "#eef4f9", "bud_off_stroke": "#3f8796", "num_off": "#2f5273",
         "bud_part": "#1f8f86", "bud_on": "#1f8f86", "bud_on_stroke": "#0f5c4c", "num_on": "#ffffff",
-        "next": "#b8891f", "glow_next": "#ffd38a", "glow_on": "#f4a3c4",
+        "next": "#b8891f", "glow_next": "#ffd38a", "glow_on": "#8fdcf7",
         "xp_on": "#b8891f", "xp_off": "#7d95ad",
         "portal": "#5f57c4", "portal_inner": "#1f8f86", "portal_core": "#ffffff", "proj_text": "#3a3296",
         "sky_body": "#fff2b8", "sky_glow": "#ffd38a", "stars": False,
@@ -152,7 +152,73 @@ def project_tag(x, y, name, t):
             + txt(x + 17, y, name, 10.5, t["proj_text"], MONO), w)
 
 
-# ---------- shapes: a Japanese maple leaf and a cherry blossom ----------
+def soft_edges(uid, w, h, inset, blur):
+    """A mask whose edges fade out, so the scene melts into the page around it instead of
+    sitting in a hard-edged box. It fades to transparent, so it suits any page colour."""
+    return (f'<filter id="{uid}-feather" x="-20%" y="-20%" width="140%" height="140%">'
+            f'<feGaussianBlur stdDeviation="{blur}"/></filter>'
+            f'<mask id="{uid}-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">'
+            f'<rect x="{inset}" y="{inset}" width="{w - 2 * inset}" height="{h - 2 * inset}" fill="#fff" '
+            f'filter="url(#{uid}-feather)"/></mask>')
+
+
+def environment(t, uid, w, h, ground_top, centre, seed=1):
+    """The world around a scene, drawn on a see-through background so the page itself is the
+    sky: no box, no edges. At night: a deep-blue wash that thins out into the page, aurora
+    veils and stars. By day: a pale sky wash and soft clouds. The ground fades into mist at
+    both ends and at the bottom, so it settles into the page instead of stopping at an edge."""
+    night = t["stars"]
+    cx, cy = centre
+    rnd = lcg(seed)
+    defs = [f'<filter id="{uid}-blur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="{h * 0.035:.1f}"/></filter>',
+            f'<radialGradient id="{uid}-wash"><stop offset="0" stop-color="{t["sky"][1][1] if night else "#d3e4f1"}" stop-opacity="0.95"/>'
+            f'<stop offset="0.55" stop-color="{t["sky"][1][1] if night else "#dde9f3"}" stop-opacity="0.55"/>'
+            f'<stop offset="1" stop-color="{t["sky"][1][1] if night else "#e8f0f6"}" stop-opacity="0"/></radialGradient>',
+            # ground: fade out towards both ends, and downward into mist
+            f'<linearGradient id="{uid}-gx"><stop offset="0" stop-color="#000"/><stop offset="0.16" stop-color="#fff"/>'
+            f'<stop offset="0.84" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>',
+            f'<linearGradient id="{uid}-gy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/>'
+            f'<stop offset="0.6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>',
+            f'<mask id="{uid}-mx" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">'
+            f'<rect width="{w}" height="{h}" fill="url(#{uid}-gx)"/></mask>',
+            f'<mask id="{uid}-my" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">'
+            f'<rect y="{ground_top}" width="{w}" height="{h - ground_top}" fill="url(#{uid}-gy)"/></mask>']
+    sky = [f'<ellipse cx="{cx}" cy="{cy}" rx="{w * 0.56:.0f}" ry="{h * 0.62:.0f}" fill="url(#{uid}-wash)"/>']
+    if night:  # aurora veils: soft ribbons that taper to nothing at both ends
+        for i, (col, op) in enumerate(((t["leaves"][2], 0.24), (t["portal"], 0.2))):
+            defs.append(f'<linearGradient id="{uid}-au{i}"><stop offset="0" stop-color="{col}" stop-opacity="0"/>'
+                        f'<stop offset="0.5" stop-color="{col}" stop-opacity="{op}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient>')
+            y0 = h * (0.42 + 0.1 * i)
+            amp = h * (0.22 + 0.06 * next(rnd))
+            x0, x1 = w * (0.06 + 0.08 * next(rnd)), w * (0.84 + 0.1 * next(rnd))
+            d = (f"M{x0:.0f} {y0:.0f} C{x0 + (x1 - x0) * 0.3:.0f} {y0 - amp * 1.4:.0f} {x0 + (x1 - x0) * 0.62:.0f} {y0 - amp * 0.2:.0f} "
+                 f"{x1:.0f} {y0 - amp * 1.25:.0f}")
+            sky.append(f'<path d="{d}" fill="none" stroke="url(#{uid}-au{i})" stroke-width="{h * 0.09:.0f}" '
+                       f'stroke-linecap="round" filter="url(#{uid}-blur)"/>')
+            # faint vertical rays hanging from the arc, like the curtain of a real aurora
+            for k in range(14):
+                u = (k + 0.5) / 14
+                px = x0 + (x1 - x0) * u
+                py = y0 - amp * (1.4 * 3 * u * (1 - u) ** 2 + 0.2 * 3 * u * u * (1 - u) + 1.25 * u ** 3)
+                ray_op = op * 0.5 * math.sin(math.pi * u)
+                sky.append(f'<line x1="{px:.0f}" y1="{py - h * 0.04:.0f}" x2="{px + 6:.0f}" y2="{py + h * 0.16:.0f}" stroke="{col}" '
+                           f'stroke-opacity="{ray_op:.2f}" stroke-width="{w * 0.006:.1f}" filter="url(#{uid}-blur)"/>')
+    else:  # soft clouds, pale blue so they read on a white page
+        for _ in range(7):
+            x, y = w * (0.1 + 0.8 * next(rnd)), h * (0.08 + 0.3 * next(rnd))
+            sky.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{w * (0.07 + 0.08 * next(rnd)):.0f}" ry="{h * (0.03 + 0.03 * next(rnd)):.0f}" '
+                       f'fill="#c9dbea" opacity="0.6" filter="url(#{uid}-blur)"/>')
+
+    def ground(inner):
+        mist = "#0f2a44" if night else "#ffffff"
+        return (f'<g mask="url(#{uid}-mx)"><g mask="url(#{uid}-my)">{inner}</g></g>'
+                f'<ellipse cx="{w / 2:.0f}" cy="{h - (h - ground_top) * 0.15:.0f}" rx="{w * 0.5:.0f}" ry="{(h - ground_top) * 0.22:.0f}" '
+                f'fill="{mist}" opacity="{0.35 if night else 0.55}" filter="url(#{uid}-blur)"/>')
+
+    return {"defs": "".join(defs), "sky": "\n".join(sky), "ground": ground}
+
+
+# ---------- shapes: a Japanese maple leaf and a glowing wisp-blue blossom ----------
 
 def maple_leaf():
     """A five-lobed palmate leaf pointing up, palm at (0, 0), stalk below. Japanese maple lobes
@@ -185,7 +251,9 @@ def defs_shapes(t, k=1.0):
     petals = "".join(f'<path d="{PETAL}" transform="rotate({k * 72})"/>' for k in range(5))
     return (f'<g id="m"><path d="{leaf_d}"/><path d="{veins}" fill="none" stroke="{t["vein"]}" '
             f'stroke-width="0.55" stroke-opacity="0.55"/></g>'
-            f'<g id="bl"><g fill="{t["blossom"]}" stroke="{t["blossom_edge"]}" stroke-width="0.45">{petals}</g>'
+            f'<radialGradient id="blg"><stop offset="0" stop-color="{t["glow_on"]}" stop-opacity="0.75"/>'
+            f'<stop offset="0.45" stop-color="{t["glow_on"]}" stop-opacity="0.28"/><stop offset="1" stop-color="{t["glow_on"]}" stop-opacity="0"/></radialGradient>'
+            f'<g id="bl"><circle r="13" fill="url(#blg)"/><g fill="{t["blossom"]}" stroke="{t["blossom_edge"]}" stroke-width="0.45">{petals}</g>'
             f'<circle r="1.5" fill="{t["stamen"]}"/></g>'
             f'<path id="pt" d="{PETAL}" fill="{t["blossom"]}"/>'
             + "".join(f'<g id="m{r}{size}"><use href="#m" transform="rotate({r * 30}) scale({scale})"/></g>'
@@ -350,7 +418,7 @@ def chevron(x, y, ang, t):
 
 def bud(x, y, num, state, t, rank=None, glow=True):
     """A knowledge point: an orb with its order number, plus a talent-style rank like 0/3.
-    An earned point opens into a cherry blossom. Rank colours follow WoW: grey = not open yet,
+    An earned point opens into a glowing wisp-blue blossom. Rank colours follow WoW: grey = not open yet,
     green = open to learn, gold = complete."""
     out = []
     if glow and state in ("next", "earned"):
@@ -536,7 +604,7 @@ def foliage(t, boxes, wood, corridor, rnd, k=1.0):
                 out.append(f'<g fill="{color}" opacity="{op}">' + "".join(items) + "</g>")
         return "\n".join(out)
 
-    mass = (f'<g fill="{t["crown"]}" opacity="0.5">' + "".join(back_edge) + "</g>"
+    mass = (f'<g fill="{t["crown"]}" opacity="0.35">' + "".join(back_edge) + "</g>"
             f'<g fill="{t["crown"]}" opacity="0.94">' + "".join(back) + "</g>"
             f'<g fill="{t["crown_lit"]}" opacity="0.94">' + "".join(back_lit) + "</g>")
     twig_svg = (f'<g fill="none" stroke="{t["bark_dark"]}" stroke-width="{1.4 * k:.1f}" stroke-linecap="round">'
@@ -545,7 +613,7 @@ def foliage(t, boxes, wood, corridor, rnd, k=1.0):
 
 
 def blossoms_near(x, y, count, t, rnd, boxes):
-    """Cherry blossoms in the leaves above an earned point."""
+    """Glowing wisp-blue blossoms in the leaves above an earned point."""
     out = []
     for _ in range(count * 4):
         if len(out) == count:
@@ -708,7 +776,7 @@ def skeleton(t, wood, corridor, pad=6.0):
 def bare_tree(t, k=2.4, seed=5, blooms=0, pad=2.0):
     """The same tree with no chapters on it, for small copies (the quest box and the banner).
     k makes the leaves larger so they still read as maple leaves when the tree is shrunk.
-    blooms scatters that many cherry blossoms through the crown."""
+    blooms scatters that many glowing wisp-blue blossoms through the crown."""
     if "crown_small" in t:  # a small tree needs a deeper shade inside its crown to look solid
         t = dict(t, crown=t["crown_small"][0], crown_lit=t["crown_small"][1])
     wood, corridor = Grid(), Grid()
@@ -721,7 +789,11 @@ def bare_tree(t, k=2.4, seed=5, blooms=0, pad=2.0):
         x, y = 60 + next(rnd) * 840, 210 + next(rnd) * 700
         if in_crown(x, y) and crown_r(x, y) < 0.95:
             flowers.append(use("bl", x, y, next(rnd) * 72, 1.5 * k + next(rnd) * 0.8))
-    parts = [leaves["mass"], trunk(t), *layers["branches"], *layers["limbs"], *layers["tiers"],
+    # soften the mass of the crown so its clumps read as foliage, not as separate discs
+    fid = f"mb{seed}{int(k * 10)}"
+    mass = (f'<defs><filter id="{fid}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="{k * 5:.1f}"/></filter></defs>'
+            f'<g filter="url(#{fid})">{leaves["mass"]}</g>')
+    parts = [mass, trunk(t), *layers["branches"], *layers["limbs"], *layers["tiers"],
              leaves["twigs"], leaves["mid"], leaves["front"], "".join(flowers)]
     return "\n".join(parts)
 
@@ -841,7 +913,7 @@ def render(theme, data_path=DATA):
     desc = "; ".join(f'{c["numeral"]}. {c["name"]}: ' + ", ".join(" ".join(x["label"]) for x in c["points"])
                      for c in data["chapters"])
     p.append(f'<desc id="st-d">A spirit tree shaped like a Japanese maple. Each tier of branches is a chapter and '
-             f'each bud a knowledge point, learned from the trunk outward; earned points open into cherry blossoms. '
+             f'each bud a knowledge point, learned from the trunk outward; earned points open into glowing wisp-blue blossoms. '
              f'Purple portal tags name related projects, which do not count as progress. '
              f'{earned} of {len(points)} points earned. {escape(desc)}.</desc>')
     p.append('<defs>')
@@ -850,7 +922,8 @@ def render(theme, data_path=DATA):
         p.append(f'<radialGradient id="glow-{key}"><stop offset="0" stop-color="{color}" stop-opacity="0.65"/>'
                  f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>')
     p.append(defs_shapes(t))
-    p.append(f'<clipPath id="st-frame"><rect width="{W}" height="{H}" rx="18"/></clipPath>')
+    env = environment(t, "st", W, H, 860, (480, 640), seed=4)
+    p.append(env["defs"])
     p.append('</defs>')
     p.append('<style>.pulse{animation:pu 3s ease-in-out infinite}.tw{animation:tw 4s ease-in-out infinite}'
              '.spin{animation:sp 24s linear infinite;transform-box:fill-box;transform-origin:center}'
@@ -858,8 +931,8 @@ def render(theme, data_path=DATA):
              '@keyframes pu{0%,100%{opacity:.45}50%{opacity:1}}@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}'
              '@keyframes sp{to{transform:rotate(360deg)}}'
              '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>')
-    p.append('<g clip-path="url(#st-frame)">')
-    p.append(f'<rect width="{W}" height="{H}" fill="url(#st-sky)"/>')
+    p.append('<g>')
+    p.append(env["sky"])
 
     # header: title, subtitle, legend
     head = []
@@ -901,17 +974,17 @@ def render(theme, data_path=DATA):
     p.extend(head)
 
     # hills
-    hills = [
-        "M0 900 C160 872 300 892 450 880 C620 864 760 892 920 876 L960 872 L960 1370 L0 1370 Z",
-        "M0 1000 C140 978 290 998 430 986 C600 968 760 996 900 980 L960 976 L960 1370 L0 1370 Z",
-        "M0 1125 C180 1108 340 1124 520 1116 C700 1106 860 1124 960 1118 L960 1370 L0 1370 Z",
-    ]
-    for d, color in zip(hills, t["hills"]):
-        p.append(f'<path d="{d}" fill="{color}"/>')
+    hills = [h.replace("{H}", str(H)) for h in [
+        "M0 900 C160 872 300 892 450 880 C620 864 760 892 920 876 L960 872 L960 {H} L0 {H} Z",
+        "M0 1000 C140 978 290 998 430 986 C600 968 760 996 900 980 L960 976 L960 {H} L0 {H} Z",
+        "M0 1125 C180 1108 340 1124 520 1116 C700 1106 860 1124 960 1118 L960 {H} L0 {H} Z",
+    ]]
+    p.append(env["ground"]("".join(f'<path d="{d}" fill="{color}"/>' for d, color in zip(hills, t["hills"]))))
 
     # tree, back to front: roots, the dark mass of the crown, wood, twigs, leaves, blossoms
     p.append(roots(t, frac))
-    p.append(leaves["mass"])
+    p.append('<defs><filter id="st-mass" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter></defs>'
+             f'<g filter="url(#st-mass)">{leaves["mass"]}</g>')
     p.append(trunk(t))
     p.extend(layers["branches"])
     p.extend(layers["limbs"])
@@ -960,7 +1033,7 @@ def render(theme, data_path=DATA):
 
 # ---------- the main-quest box for my profile ----------
 
-CARD_W, CARD_H = 960, 240
+CARD_W, CARD_H = 960, 258
 
 
 def render_card(theme, data_path=DATA):
@@ -993,13 +1066,14 @@ def render_card(theme, data_path=DATA):
         out.append(f'<radialGradient id="glow-{key}"><stop offset="0" stop-color="{color}" stop-opacity="0.65"/>'
                    f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>')
     out.append(defs_shapes(t, k=2.4))
-    out.append(f'<clipPath id="qc-frame"><rect width="{CARD_W}" height="{CARD_H}" rx="16"/></clipPath>')
+    env = environment(t, "qc", CARD_W, CARD_H, 188, (480, 120), seed=6)
+    out.append(env["defs"])
     out.append('</defs>')
     out.append('<style>.pulse{animation:pu 3s ease-in-out infinite}.tw{animation:tw 4s ease-in-out infinite}'
                '@keyframes pu{0%,100%{opacity:.45}50%{opacity:1}}@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}'
                '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>')
-    out.append('<g clip-path="url(#qc-frame)">')
-    out.append(f'<rect width="{CARD_W}" height="{CARD_H}" fill="url(#qc-sky)"/>')
+    out.append('<g>')
+    out.append(env["sky"])
 
     # words first, so stars and leaves can keep off them
     words = []
@@ -1028,8 +1102,9 @@ def render_card(theme, data_path=DATA):
                        f'r="{0.6 + next(srnd) * 0.9:.1f}" fill="#ffffff"/>')
     out.append('<circle cx="708" cy="44" r="38" fill="url(#glow-body)"/>')
     out.append(f'<circle cx="708" cy="44" r="11" fill="{t["sky_body"]}"/>')
-    out.append(f'<path d="M0 212 C160 198 300 210 460 203 C640 195 800 210 960 198 L960 240 L0 240 Z" fill="{t["hills"][0]}"/>')
-    out.append(f'<path d="M0 230 C200 222 380 232 560 226 C720 221 860 230 960 224 L960 240 L0 240 Z" fill="{t["hills"][2]}"/>')
+    out.append(env["ground"](
+        f'<path d="M0 212 C160 198 300 210 460 203 C640 195 800 210 960 198 L960 {CARD_H} L0 {CARD_H} Z" fill="{t["hills"][0]}"/>'
+        f'<path d="M0 230 C200 222 380 232 560 226 C720 221 860 230 960 224 L960 {CARD_H} L0 {CARD_H} Z" fill="{t["hills"][2]}"/>'))
 
     # the tree in miniature, standing on the hill at the right; it blooms as points are earned
     sc = 0.186
@@ -1095,8 +1170,6 @@ def render_card(theme, data_path=DATA):
         out.append(f'<circle class="tw" style="animation-delay:-{i * 0.37 % 5:.2f}s" cx="{x:.0f}" cy="{y:.0f}" '
                    f'r="{1.1 + next(frnd) * 1.2:.1f}" fill="{t["firefly"]}"/>')
     out.extend(words)
-    out.append(f'<rect x="0.5" y="0.5" width="{CARD_W - 1}" height="{CARD_H - 1}" rx="16" fill="none" '
-               f'stroke="{t["bud_off_stroke"]}" stroke-opacity="0.35"/>')
     out.append('</g></svg>')
     return "\n".join(out) + "\n"
 
